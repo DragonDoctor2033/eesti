@@ -1,0 +1,686 @@
+<!doctype html><html lang="et"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Siili sõnad">
+<meta name="theme-color" content="#C2571A">
+<link rel="apple-touch-icon" href="./icons/siil-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/siil-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/siil-192.png">
+<link rel="manifest" href="./siil.webmanifest">
+<style>body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}</style>
+<script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script>
+</head><body><title>Siili sõnad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#EEF1EE; --sur:#FFFFFF; --sur2:#E3E8E4; --ink:#17242B; --mute:#5E6C72; --line:#CCD4CF;
+  --nim:#17242B; --om:#1D5FA6; --os:#B8652F; --om-bg:#E4EDF8; --os-bg:#F7EADF;
+  --ok:#3E7C4E; --ok-bg:#E1EFE3; --bad:#B8452F; --bad-bg:#F6E3DE;
+  --acc:#1D5FA6; --acc-ink:#FFFFFF; --shadow:0 10px 30px rgba(23,36,43,.08);
+  --lv0:#CCD4CF; --lv1:#F0C48A; --lv2:#E4A85D; --lv3:#8FB9E4; --lv4:#5B93D0; --lv5:#3C74B6; --lv6:#3E7C4E;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12191E; --sur:#1B252C; --sur2:#243039; --ink:#E8ECEA; --mute:#93A0A8; --line:#34424B;
+  --nim:#E8ECEA; --om:#78ADEC; --os:#E7A467; --om-bg:#1C2E44; --os-bg:#3B2A1D;
+  --ok:#7BC48C; --ok-bg:#1E3325; --bad:#E58A72; --bad-bg:#3E231D;
+  --acc:#4F8ED6; --acc-ink:#FFFFFF; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --lv0:#34424B; --lv1:#A2703A; --lv2:#C48A44; --lv3:#3E6A9A; --lv4:#4F8ED6; --lv5:#78ADEC; --lv6:#7BC48C;
+}}
+:root[data-theme="dark"]{
+  --bg:#12191E; --sur:#1B252C; --sur2:#243039; --ink:#E8ECEA; --mute:#93A0A8; --line:#34424B;
+  --nim:#E8ECEA; --om:#78ADEC; --os:#E7A467; --om-bg:#1C2E44; --os-bg:#3B2A1D;
+  --ok:#7BC48C; --ok-bg:#1E3325; --bad:#E58A72; --bad-bg:#3E231D;
+  --acc:#4F8ED6; --acc-ink:#FFFFFF; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --lv0:#34424B; --lv1:#A2703A; --lv2:#C48A44; --lv3:#3E6A9A; --lv4:#4F8ED6; --lv5:#78ADEC; --lv6:#7BC48C;
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,"Segoe UI",system-ui,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh}
+.disp{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;color:inherit}
+.app{max-width:720px;margin:0 auto;padding:0 16px 96px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 0 8px}
+.brand{font-size:1.5rem;font-weight:700;letter-spacing:-.01em;line-height:1}
+.brand small{display:block;font-family:Manrope;font-size:.72rem;font-weight:600;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--sur);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:240px;padding:12px 8px 10px;font-weight:600;font-size:.85rem;color:var(--mute);border-top:2px solid transparent}
+nav.tabs button.on{color:var(--acc);border-top-color:var(--acc)}
+.card{background:var(--sur);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.stack{display:grid;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:700;background:var(--sur2);color:var(--ink);transition:transform .08s ease,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);color:var(--acc-ink)}
+.btn.big{padding:16px 20px;font-size:1.05rem;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.mute{color:var(--mute)}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.om{color:var(--om)} .os{color:var(--os)} .nim{color:var(--nim)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:var(--sur2);color:var(--mute)}
+.tag.om{background:var(--om-bg);color:var(--om)} .tag.os{background:var(--os-bg);color:var(--os)}
+.tag.rule{background:var(--sur2);color:var(--ink);cursor:pointer}
+/* home */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:14px 12px;border-radius:12px;background:var(--sur2)}
+.stat b{display:block;font-size:1.7rem;line-height:1;font-variant-numeric:tabular-nums}
+.boxes{display:flex;gap:4px;height:14px;border-radius:7px;overflow:hidden;background:var(--sur2)}
+.boxes div{min-width:0;transition:flex .4s ease}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:.85rem;font-weight:600;background:var(--sur)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{color:inherit;opacity:.6;font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums}
+/* session */
+.prog{height:6px;border-radius:3px;background:var(--sur2);overflow:hidden;margin:8px 0 14px}
+.prog div{height:100%;background:var(--acc);transition:width .3s ease}
+.word{font-size:clamp(2rem,9vw,3.2rem);font-weight:700;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+.forms{display:grid;gap:6px;margin-top:14px}
+.form{display:grid;grid-template-columns:84px 1fr;align-items:baseline;gap:10px}
+.form .lbl{padding-top:4px}
+.form .v{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+.tr{font-size:1.1rem;margin-top:14px;color:var(--mute)}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 14px;border-radius:12px;background:var(--sur2);font-size:1.1rem;font-weight:600;border:2px solid transparent}
+.opt kbd{font:inherit;font-size:.75rem;color:var(--mute);width:20px;flex:none}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok)} .opt.bad{background:var(--bad-bg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.inputs{display:grid;gap:10px;margin-top:16px}
+.inp{display:grid;gap:4px}
+.inp input{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--sur);font-size:1.15rem;font-weight:600}
+.inp input.ok{border-color:var(--ok);background:var(--ok-bg)} .inp input.bad{border-color:var(--bad);background:var(--bad-bg)}
+.inp .ans{font-size:.95rem;font-weight:700;min-height:1.2em}
+.keys{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.keys button{padding:8px 0;width:44px;border-radius:10px;background:var(--sur2);font-weight:700;font-size:1.05rem}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600}
+.fb.ok{background:var(--ok-bg);color:var(--ok)} .fb.bad{background:var(--bad-bg);color:var(--bad)}
+.fb .rulehint{display:block;font-weight:500;color:var(--ink);margin-top:6px;font-size:.92rem}
+.actions{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
+.spk{width:40px;height:40px;border-radius:50%;background:var(--sur2);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.spk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.85rem;color:var(--mute)}
+/* dictionary */
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sur);font-size:1rem}
+.tblwrap{overflow-x:auto;border-radius:12px;background:var(--sur);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th{text-align:left;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.w{font-weight:700} td.om{color:var(--om);font-weight:600} td.os{color:var(--os);font-weight:600}
+td.t{color:var(--mute)}
+.lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.grp{margin:22px 0 8px;font-size:1.15rem;font-weight:700;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+.grp .mute{font-size:.85rem;font-weight:500}
+/* rules */
+.rule{background:var(--sur);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.rule h3{margin:0 0 6px;font-size:1.25rem;letter-spacing:-.01em}
+.rule p{margin:0 0 10px;color:var(--mute);max-width:60ch}
+.ex{display:grid;gap:4px;font-size:1rem}
+.ex div{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.ex .sep{color:var(--line)}
+.flip{min-height:260px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;user-select:none}
+.hint{font-size:.85rem;color:var(--mute)}
+.danger{color:var(--bad)}
+@media (max-width:480px){ .stats{grid-template-columns:repeat(3,1fr)} .stat b{font-size:1.4rem} .form{grid-template-columns:74px 1fr} .form .v{font-size:1.3rem} }
+@media print{ nav.tabs,header,.noprint{display:none} body{background:#fff;color:#000} .app{max-width:none;padding:0} .tblwrap{box-shadow:none} table{min-width:0;font-size:11px} td,th{padding:4px 6px} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand disp">Siili sõnad<small>Peatükid 1–5 · nimetav · omastav · osastav</small></div>
+    <button class="spk noprint" id="themeBtn" title="Тема" aria-label="Переключить тему"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 12 3z"/></svg></button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabs">
+  <button data-tab="learn" class="on">Учить</button>
+  <button data-tab="dict">Слова</button>
+  <button data-tab="rules">Правила</button>
+</nav>
+
+<script>
+/* ---------- DATA ---------- */
+// k: n=существительное, a=прилагательное, v=глагол
+// сущ/прил: w=nimetav g=omastav p=osastav ; глаголы: w=-ma d=-da p="ma/sa/ta"
+// r = правило (см. RULES), c = группа
+const DATA = [
+// inimesed
+{w:"eestlane",g:"eestlase",p:"eestlast",t:"эстонец",c:"inimesed",k:"n",r:"ne"},
+{w:"ema",g:"ema",p:"ema",t:"мама",c:"inimesed",k:"n",r:"vv"},
+{w:"isa",g:"isa",p:"isa",t:"папа",c:"inimesed",k:"n",r:"vv"},
+{w:"laps",g:"lapse",p:"last",t:"ребёнок",c:"inimesed",k:"n",r:"us"},
+{w:"mees",g:"mehe",p:"meest",t:"мужчина, муж",c:"inimesed",k:"n",r:"irr"},
+{w:"naine",g:"naise",p:"naist",t:"женщина, жена",c:"inimesed",k:"n",r:"ne"},
+{w:"pensionär",g:"pensionäri",p:"pensionäri",t:"пенсионер",c:"inimesed",k:"n",r:"cons"},
+{w:"poeg",g:"poja",p:"poega",t:"сын",c:"inimesed",k:"n",r:"grad"},
+{w:"poiss",g:"poisi",p:"poissi",t:"мальчик, парень",c:"inimesed",k:"n",r:"grad"},
+{w:"poolakas",g:"poolaka",p:"poolakat",t:"поляк",c:"inimesed",k:"n",r:"long"},
+{w:"prantslane",g:"prantslase",p:"prantslast",t:"француз",c:"inimesed",k:"n",r:"ne"},
+{w:"sakslane",g:"sakslase",p:"sakslast",t:"немец",c:"inimesed",k:"n",r:"ne"},
+{w:"sõber",g:"sõbra",p:"sõpra",t:"друг",c:"inimesed",k:"n",r:"grad"},
+{w:"tudeng",g:"tudengi",p:"tudengit",t:"студент",c:"inimesed",k:"n",r:"long"},
+{w:"tüdruk",g:"tüdruku",p:"tüdrukut",t:"девочка, девушка",c:"inimesed",k:"n",r:"long"},
+{w:"tütar",g:"tütre",p:"tütart",t:"дочь",c:"inimesed",k:"n",r:"irr"},
+{w:"vanemad",g:"vanemate",p:"vanemaid",t:"родители (мн. ч.)",c:"inimesed",k:"n",r:"irr"},
+{w:"vend",g:"venna",p:"venda",t:"брат",c:"inimesed",k:"n",r:"grad"},
+{w:"venelane",g:"venelase",p:"venelast",t:"русский",c:"inimesed",k:"n",r:"ne"},
+{w:"õde",g:"õe",p:"õde",t:"сестра",c:"inimesed",k:"n",r:"irr"},
+{w:"õpetaja",g:"õpetaja",p:"õpetajat",t:"учитель",c:"inimesed",k:"n",r:"vt"},
+{w:"õpilane",g:"õpilase",p:"õpilast",t:"ученик",c:"inimesed",k:"n",r:"ne"},
+{w:"üliõpilane",g:"üliõpilase",p:"üliõpilast",t:"студент вуза",c:"inimesed",k:"n",r:"ne"},
+// asjad
+{w:"aken",g:"akna",p:"akent",t:"окно",c:"asjad",k:"n",r:"irr"},
+{w:"kaart",g:"kaardi",p:"kaarti",t:"карта, открытка",c:"asjad",k:"n",r:"grad"},
+{w:"kell",g:"kella",p:"kella",t:"часы",c:"asjad",k:"n",r:"cons"},
+{w:"kott",g:"koti",p:"kotti",t:"сумка, пакет",c:"asjad",k:"n",r:"grad"},
+{w:"laud",g:"laua",p:"lauda",t:"стол",c:"asjad",k:"n",r:"grad"},
+{w:"mark",g:"margi",p:"marki",t:"марка",c:"asjad",k:"n",r:"grad"},
+{w:"mobiil",g:"mobiili",p:"mobiili",t:"мобильный телефон",c:"asjad",k:"n",r:"cons"},
+{w:"pastakas",g:"pastaka",p:"pastakat",t:"ручка (шариковая)",c:"asjad",k:"n",r:"long"},
+{w:"pilet",g:"pileti",p:"piletit",t:"билет",c:"asjad",k:"n",r:"long"},
+{w:"pilt",g:"pildi",p:"pilti",t:"картина, фото",c:"asjad",k:"n",r:"grad"},
+{w:"pliiats",g:"pliiatsi",p:"pliiatsit",t:"карандаш",c:"asjad",k:"n",r:"long"},
+{w:"raamat",g:"raamatu",p:"raamatut",t:"книга",c:"asjad",k:"n",r:"long"},
+{w:"raha",g:"raha",p:"raha",t:"деньги",c:"asjad",k:"n",r:"vv"},
+{w:"tool",g:"tooli",p:"tooli",t:"стул",c:"asjad",k:"n",r:"cons"},
+{w:"uks",g:"ukse",p:"ust",t:"дверь",c:"asjad",k:"n",r:"us"},
+{w:"vihik",g:"vihiku",p:"vihikut",t:"тетрадь",c:"asjad",k:"n",r:"long"},
+{w:"ümbrik",g:"ümbriku",p:"ümbrikut",t:"конверт",c:"asjad",k:"n",r:"long"},
+// sõidukid
+{w:"auto",g:"auto",p:"autot",t:"машина",c:"sõidukid",k:"n",r:"vt"},
+{w:"buss",g:"bussi",p:"bussi",t:"автобус",c:"sõidukid",k:"n",r:"cons"},
+{w:"jalgratas",g:"jalgratta",p:"jalgratast",t:"велосипед",c:"sõidukid",k:"n",r:"grad"},
+{w:"laev",g:"laeva",p:"laeva",t:"корабль",c:"sõidukid",k:"n",r:"cons"},
+{w:"lennuk",g:"lennuki",p:"lennukit",t:"самолёт",c:"sõidukid",k:"n",r:"long"},
+{w:"praam",g:"praami",p:"praami",t:"паром",c:"sõidukid",k:"n",r:"cons"},
+{w:"rong",g:"rongi",p:"rongi",t:"поезд",c:"sõidukid",k:"n",r:"cons"},
+{w:"tramm",g:"trammi",p:"trammi",t:"трамвай",c:"sõidukid",k:"n",r:"cons"},
+{w:"troll",g:"trolli",p:"trolli",t:"троллейбус",c:"sõidukid",k:"n",r:"cons"},
+// aeg
+{w:"aasta",g:"aasta",p:"aastat",t:"год",c:"aeg",k:"n",r:"vt"},
+{w:"hetk",g:"hetke",p:"hetke",t:"момент, миг",c:"aeg",k:"n",r:"cons"},
+{w:"hommik",g:"hommiku",p:"hommikut",t:"утро",c:"aeg",k:"n",r:"long"},
+{w:"laupäev",g:"laupäeva",p:"laupäeva",t:"суббота",c:"aeg",k:"n",r:"cons"},
+{w:"kuu",g:"kuu",p:"kuud",t:"месяц; луна",c:"aeg",k:"n",r:"d"},
+{w:"minut",g:"minuti",p:"minutit",t:"минута",c:"aeg",k:"n",r:"long"},
+{w:"nädal",g:"nädala",p:"nädalat",t:"неделя",c:"aeg",k:"n",r:"long"},
+{w:"nädalavahetus",g:"nädalavahetuse",p:"nädalavahetust",t:"выходные",c:"aeg",k:"n",r:"us"},
+{w:"päev",g:"päeva",p:"päeva",t:"день",c:"aeg",k:"n",r:"cons"},
+{w:"reede",g:"reede",p:"reedet",t:"пятница",c:"aeg",k:"n",r:"vt"},
+{w:"sekund",g:"sekundi",p:"sekundit",t:"секунда",c:"aeg",k:"n",r:"long"},
+{w:"tund",g:"tunni",p:"tundi",t:"час; урок",c:"aeg",k:"n",r:"grad"},
+{w:"õhtu",g:"õhtu",p:"õhtut",t:"вечер",c:"aeg",k:"n",r:"vt"},
+{w:"öö",g:"öö",p:"ööd",t:"ночь",c:"aeg",k:"n",r:"d"},
+{w:"ööpäev",g:"ööpäeva",p:"ööpäeva",t:"сутки",c:"aeg",k:"n",r:"cons"},
+// kohad
+{w:"bussijaam",g:"bussijaama",p:"bussijaama",t:"автовокзал",c:"kohad",k:"n",r:"cons"},
+{w:"järv",g:"järve",p:"järve",t:"озеро",c:"kohad",k:"n",r:"cons"},
+{w:"kirik",g:"kiriku",p:"kirikut",t:"церковь",c:"kohad",k:"n",r:"long"},
+{w:"klooster",g:"kloostri",p:"kloostrit",t:"монастырь",c:"kohad",k:"n",r:"long"},
+{w:"kodu",g:"kodu",p:"kodu",t:"дом (родной), домашний очаг",c:"kohad",k:"n",r:"vv"},
+{w:"kool",g:"kooli",p:"kooli",t:"школа",c:"kohad",k:"n",r:"cons"},
+{w:"korter",g:"korteri",p:"korterit",t:"квартира",c:"kohad",k:"n",r:"long"},
+{w:"linn",g:"linna",p:"linna",t:"город",c:"kohad",k:"n",r:"cons"},
+{w:"loss",g:"lossi",p:"lossi",t:"замок, дворец",c:"kohad",k:"n",r:"cons"},
+{w:"maja",g:"maja",p:"maja",t:"дом (здание)",c:"kohad",k:"n",r:"vv"},
+{w:"meri",g:"mere",p:"merd",t:"море",c:"kohad",k:"n",r:"irr"},
+{w:"mägi",g:"mäe",p:"mäge",t:"гора",c:"kohad",k:"n",r:"grad"},
+{w:"peatus",g:"peatuse",p:"peatust",t:"остановка",c:"kohad",k:"n",r:"us"},
+{w:"plats",g:"platsi",p:"platsi",t:"площадь",c:"kohad",k:"n",r:"cons"},
+{w:"saar",g:"saare",p:"saart",t:"остров",c:"kohad",k:"n",r:"irr"},
+{w:"värav",g:"värava",p:"väravat",t:"ворота",c:"kohad",k:"n",r:"long"},
+// loomad
+{w:"kass",g:"kassi",p:"kassi",t:"кошка",c:"loomad",k:"n",r:"cons"},
+{w:"koer",g:"koera",p:"koera",t:"собака",c:"loomad",k:"n",r:"cons"},
+{w:"konn",g:"konna",p:"konna",t:"лягушка",c:"loomad",k:"n",r:"cons"},
+{w:"lehm",g:"lehma",p:"lehma",t:"корова",c:"loomad",k:"n",r:"cons"},
+{w:"siil",g:"siili",p:"siili",t:"ёж",c:"loomad",k:"n",r:"cons"},
+// varia
+{w:"jalg",g:"jala",p:"jalga",t:"нога",c:"varia",k:"n",r:"grad"},
+{w:"kassa",g:"kassa",p:"kassat",t:"касса",c:"varia",k:"n",r:"vt"},
+{w:"kõrv",g:"kõrva",p:"kõrva",t:"ухо",c:"varia",k:"n",r:"cons"},
+{w:"käsi",g:"käe",p:"kätt",t:"рука",c:"varia",k:"n",r:"irr"},
+{w:"laulupidu",g:"laulupeo",p:"laulupidu",t:"певческий праздник",c:"varia",k:"n",r:"grad"},
+{w:"lause",g:"lause",p:"lauset",t:"предложение (фраза)",c:"varia",k:"n",r:"vt"},
+{w:"lehekülg",g:"lehekülje",p:"lehekülge",t:"страница",c:"varia",k:"n",r:"grad"},
+{w:"lill",g:"lille",p:"lille",t:"цветок",c:"varia",k:"n",r:"cons"},
+{w:"luuletus",g:"luuletuse",p:"luuletust",t:"стихотворение",c:"varia",k:"n",r:"us"},
+{w:"nimi",g:"nime",p:"nime",t:"имя",c:"varia",k:"n",r:"irr"},
+{w:"nina",g:"nina",p:"nina",t:"нос",c:"varia",k:"n",r:"vv"},
+{w:"nägu",g:"näo",p:"nägu",t:"лицо",c:"varia",k:"n",r:"grad"},
+{w:"pea",g:"pea",p:"pead",t:"голова",c:"varia",k:"n",r:"d"},
+{w:"pere",g:"pere",p:"peret",t:"семья",c:"varia",k:"n",r:"vt"},
+{w:"piim",g:"piima",p:"piima",t:"молоко",c:"varia",k:"n",r:"cons"},
+{w:"plaan",g:"plaani",p:"plaani",t:"план",c:"varia",k:"n",r:"cons"},
+{w:"puu",g:"puu",p:"puud",t:"дерево",c:"varia",k:"n",r:"d"},
+{w:"rahvus",g:"rahvuse",p:"rahvust",t:"национальность",c:"varia",k:"n",r:"us"},
+{w:"ruum",g:"ruumi",p:"ruumi",t:"помещение, комната",c:"varia",k:"n",r:"cons"},
+{w:"saba",g:"saba",p:"saba",t:"хвост; очередь",c:"varia",k:"n",r:"vv"},
+{w:"silm",g:"silma",p:"silma",t:"глаз",c:"varia",k:"n",r:"cons"},
+{w:"sõna",g:"sõna",p:"sõna",t:"слово",c:"varia",k:"n",r:"vv"},
+{w:"täht",g:"tähe",p:"tähte",t:"буква; звезда",c:"varia",k:"n",r:"grad"},
+// tegusõnad
+{w:"algama",d:"alata",p:"algan/algad/algab",t:"начинаться",c:"tegusõnad",k:"v",r:"vata"},
+{w:"armastama",d:"armastada",p:"armastan/armastad/armastab",t:"любить",c:"tegusõnad",k:"v",r:"vda"},
+{w:"arvama",d:"arvata",p:"arvan/arvad/arvab",t:"думать, полагать",c:"tegusõnad",k:"v",r:"vata"},
+{w:"asuma",d:"asuda",p:"asun/asud/asub",t:"находиться",c:"tegusõnad",k:"v",r:"vda"},
+{w:"elama",d:"elada",p:"elan/elad/elab",t:"жить",c:"tegusõnad",k:"v",r:"vda"},
+{w:"helistama",d:"helistada",p:"helistan/helistad/helistab",t:"звонить",c:"tegusõnad",k:"v",r:"vda"},
+{w:"istuma",d:"istuda",p:"istun/istud/istub",t:"сидеть",c:"tegusõnad",k:"v",r:"vda"},
+{w:"kirjutama",d:"kirjutada",p:"kirjutan/kirjutad/kirjutab",t:"писать",c:"tegusõnad",k:"v",r:"vda"},
+{w:"käima",d:"käia",p:"käin/käid/käib",t:"ходить, бывать",c:"tegusõnad",k:"v",r:"virr"},
+{w:"küsima",d:"küsida",p:"küsin/küsid/küsib",t:"спрашивать",c:"tegusõnad",k:"v",r:"vda"},
+{w:"lugema",d:"lugeda",p:"loen/loed/loeb",t:"читать",c:"tegusõnad",k:"v",r:"vgrad"},
+{w:"lõppema",d:"lõppeda",p:"lõpen/lõped/lõpeb",t:"заканчиваться",c:"tegusõnad",k:"v",r:"vgrad"},
+{w:"maksma",d:"maksta",p:"maksan/maksad/maksab",t:"платить; стоить",c:"tegusõnad",k:"v",r:"vta"},
+{w:"meeldima",d:"meeldida",p:"meeldin/meeldid/meeldib",t:"нравиться",c:"tegusõnad",k:"v",r:"vda"},
+{w:"minema",d:"minna",p:"lähen/lähed/läheb",t:"идти",c:"tegusõnad",k:"v",r:"virr"},
+{w:"muretsema",d:"muretseda",p:"muretsen/muretsed/muretseb",t:"беспокоиться",c:"tegusõnad",k:"v",r:"vda"},
+{w:"olema",d:"olla",p:"olen/oled/on",t:"быть",c:"tegusõnad",k:"v",r:"virr"},
+{w:"oskama",d:"osata",p:"oskan/oskad/oskab",t:"уметь",c:"tegusõnad",k:"v",r:"vata"},
+{w:"rääkima",d:"rääkida",p:"räägin/räägid/räägib",t:"говорить, разговаривать",c:"tegusõnad",k:"v",r:"vgrad"},
+{w:"saatma",d:"saata",p:"saadan/saadad/saadab",t:"отправлять; провожать",c:"tegusõnad",k:"v",r:"vta"},
+{w:"seisma",d:"seista",p:"seisan/seisad/seisab",t:"стоять",c:"tegusõnad",k:"v",r:"vta"},
+{w:"sõitma",d:"sõita",p:"sõidan/sõidad/sõidab",t:"ехать",c:"tegusõnad",k:"v",r:"vta"},
+{w:"sündima",d:"sündida",p:"sünnin/sünnid/sünnib",t:"рождаться",c:"tegusõnad",k:"v",r:"vgrad"},
+{w:"teadma",d:"teada",p:"tean/tead/teab",t:"знать",c:"tegusõnad",k:"v",r:"vta"},
+{w:"tegema",d:"teha",p:"teen/teed/teeb",t:"делать",c:"tegusõnad",k:"v",r:"virr"},
+{w:"tulema",d:"tulla",p:"tulen/tuled/tuleb",t:"приходить",c:"tegusõnad",k:"v",r:"virr"},
+{w:"töötama",d:"töötada",p:"töötan/töötad/töötab",t:"работать",c:"tegusõnad",k:"v",r:"vda"},
+{w:"tänama",d:"tänada",p:"tänan/tänad/tänab",t:"благодарить",c:"tegusõnad",k:"v",r:"vda"},
+{w:"vaatama",d:"vaadata",p:"vaatan/vaatad/vaatab",t:"смотреть",c:"tegusõnad",k:"v",r:"vata"},
+{w:"vabandama",d:"vabandada",p:"vabandan/vabandad/vabandab",t:"извиняться",c:"tegusõnad",k:"v",r:"vda"},
+{w:"vastama",d:"vastata",p:"vastan/vastad/vastab",t:"отвечать",c:"tegusõnad",k:"v",r:"vata"},
+{w:"õpetama",d:"õpetada",p:"õpetan/õpetad/õpetab",t:"учить (кого-то), преподавать",c:"tegusõnad",k:"v",r:"vda"},
+{w:"õppima",d:"õppida",p:"õpin/õpid/õpib",t:"учиться, учить (что-то)",c:"tegusõnad",k:"v",r:"vgrad"},
+{w:"ütlema",d:"öelda",p:"ütlen/ütled/ütleb",t:"сказать",c:"tegusõnad",k:"v",r:"virr"},
+{w:"aru saama",d:"aru saada",p:"saan aru/saad aru/saab aru",t:"понимать",c:"tegusõnad",k:"v",r:"virr"},
+{w:"hiljaks jääma",d:"hiljaks jääda",p:"jään hiljaks/jääd hiljaks/jääb hiljaks",t:"опаздывать",c:"tegusõnad",k:"v",r:"virr"},
+{w:"pärit olema",d:"pärit olla",p:"olen pärit/oled pärit/on pärit",t:"быть родом (откуда-то)",c:"tegusõnad",k:"v",r:"virr"},
+{w:"tuttavaks saama",d:"tuttavaks saada",p:"saan tuttavaks/saad tuttavaks/saab tuttavaks",t:"познакомиться",c:"tegusõnad",k:"v",r:"virr"},
+{w:"üles tõusma",d:"üles tõusta",p:"tõusen üles/tõused üles/tõuseb üles",t:"вставать (с постели)",c:"tegusõnad",k:"v",r:"vta"},
+// omadussõnad
+{w:"suur",g:"suure",p:"suurt",t:"большой",c:"omadussõnad",k:"a",r:"irr"},
+{w:"väike",g:"väikese",p:"väikest",t:"маленький",c:"omadussõnad",k:"a",r:"ne"},
+{w:"pikk",g:"pika",p:"pikka",t:"длинный, высокий",c:"omadussõnad",k:"a",r:"grad"},
+{w:"lühike",g:"lühikese",p:"lühikest",t:"короткий",c:"omadussõnad",k:"a",r:"ne"},
+{w:"kerge",g:"kerge",p:"kerget",t:"лёгкий",c:"omadussõnad",k:"a",r:"vt"},
+{w:"raske",g:"raske",p:"rasket",t:"тяжёлый, трудный",c:"omadussõnad",k:"a",r:"vt"},
+{w:"hea",g:"hea",p:"head",t:"хороший",c:"omadussõnad",k:"a",r:"d"},
+{w:"halb",g:"halva",p:"halba",t:"плохой",c:"omadussõnad",k:"a",r:"grad"},
+{w:"parem",g:"parema",p:"paremat",t:"правый; лучший",c:"omadussõnad",k:"a",r:"long"},
+{w:"vasak",g:"vasaku",p:"vasakut",t:"левый",c:"omadussõnad",k:"a",r:"long"},
+{w:"uus",g:"uue",p:"uut",t:"новый",c:"omadussõnad",k:"a",r:"irr"},
+{w:"vana",g:"vana",p:"vana",t:"старый",c:"omadussõnad",k:"a",r:"vv"},
+{w:"õige",g:"õige",p:"õiget",t:"правильный",c:"omadussõnad",k:"a",r:"vt"},
+{w:"vale",g:"vale",p:"valet",t:"неправильный, ложный",c:"omadussõnad",k:"a",r:"vt"},
+{w:"hele",g:"heleda",p:"heledat",t:"светлый",c:"omadussõnad",k:"a",r:"long"},
+{w:"tume",g:"tumeda",p:"tumedat",t:"тёмный",c:"omadussõnad",k:"a",r:"long"},
+{w:"järgmine",g:"järgmise",p:"järgmist",t:"следующий",c:"omadussõnad",k:"a",r:"ne"},
+{w:"viimane",g:"viimase",p:"viimast",t:"последний",c:"omadussõnad",k:"a",r:"ne"},
+{w:"aeglane",g:"aeglase",p:"aeglast",t:"медленный",c:"omadussõnad",k:"a",r:"ne"},
+{w:"kiire",g:"kiire",p:"kiiret",t:"быстрый",c:"omadussõnad",k:"a",r:"vt"},
+{w:"ilus",g:"ilusa",p:"ilusat",t:"красивый",c:"omadussõnad",k:"a",r:"long"},
+{w:"selge",g:"selge",p:"selget",t:"ясный, понятный",c:"omadussõnad",k:"a",r:"vt"},
+{w:"sõbralik",g:"sõbraliku",p:"sõbralikku",t:"дружелюбный",c:"omadussõnad",k:"a",r:"long"},
+{w:"tark",g:"targa",p:"tarka",t:"умный",c:"omadussõnad",k:"a",r:"grad"},
+{w:"tähtis",g:"tähtsa",p:"tähtsat",t:"важный",c:"omadussõnad",k:"a",r:"long"},
+// värvid
+{w:"hall",g:"halli",p:"halli",t:"серый",c:"värvid",k:"a",r:"cons"},
+{w:"kollane",g:"kollase",p:"kollast",t:"жёлтый",c:"värvid",k:"a",r:"ne"},
+{w:"must",g:"musta",p:"musta",t:"чёрный",c:"värvid",k:"a",r:"cons"},
+{w:"pruun",g:"pruuni",p:"pruuni",t:"коричневый",c:"värvid",k:"a",r:"cons"},
+{w:"punane",g:"punase",p:"punast",t:"красный",c:"värvid",k:"a",r:"ne"},
+{w:"roheline",g:"rohelise",p:"rohelist",t:"зелёный",c:"värvid",k:"a",r:"ne"},
+{w:"sinine",g:"sinise",p:"sinist",t:"синий",c:"värvid",k:"a",r:"ne"},
+{w:"valge",g:"valge",p:"valget",t:"белый",c:"värvid",k:"a",r:"vt"},
+{w:"roosa",g:"roosa",p:"roosat",t:"розовый",c:"värvid",k:"a",r:"vt"},
+];
+
+const CATS = ["inimesed","asjad","sõidukid","aeg","kohad","loomad","varia","tegusõnad","omadussõnad","värvid"];
+const CAT_RU = {inimesed:"люди",asjad:"вещи",sõidukid:"транспорт",aeg:"время",kohad:"места",loomad:"животные",varia:"разное",tegusõnad:"глаголы",omadussõnad:"прилагательные",värvid:"цвета"};
+
+const RULES = {
+ ne:{n:"-ne → -se → -st",s:"Слова на -ne: omastav -se, osastav -st. Все национальности, väike и lühike тоже сюда.",h:"-ne → -se → -st"},
+ us:{n:"-s → -se → -st",s:"Слова на -us и ещё laps, uks: omastav +e, osastav отбрасывает -se и ставит -t.",h:"-s → -se → -st"},
+ long:{n:"Длинные слова: osastav = omastav + t",s:"Слова из 2–3 слогов на согласную (-ik, -at, -et, -ur, -ер…) и прилагательные типа ilus. Omastav добавляет гласную (i / u / a / e, надо запомнить какую), osastav — просто + t к omastav. Исключение: sõbralik → sõbralikku.",h:"omastav + t"},
+ cons:{n:"Короткие на согласную: osastav = omastav",s:"Односложные слова (buss, kell, linn…): omastav добавляет гласную (i / a / e), osastav такой же, как omastav. Гласную надо запомнить: чаще всего это -i.",h:"osastav = omastav"},
+ grad:{n:"Чередование: osastav «крепче» omastav",s:"В omastav согласная ослабевает или выпадает (kaart → kaardi, jalg → jala), а в osastav возвращается сильная (kaarti, jalga). Правило: osastav = nimetav + гласная.",h:"osastav = nimetav + гласная"},
+ vv:{n:"Короткие на гласную: все три одинаковы",s:"Двусложные слова с короткой первой гласной (ema, maja, sõna): ничего не меняется. Самая лёгкая группа.",h:"все три формы одинаковы"},
+ vt:{n:"На гласную: osastav = omastav + t",s:"Двусложные на гласную с долгим первым слогом (aasta, auto, pere, kerge) и слова на -ja: omastav = nimetav, osastav + t.",h:"omastav = nimetav, osastav + t"},
+ d:{n:"Долгая гласная: osastav + d",s:"Односложные на долгую гласную или дифтонг (kuu, puu, öö, pea, hea): omastav = nimetav, osastav + d.",h:"osastav + d"},
+ irr:{n:"Особые — просто выучить",s:"Старые частые слова, которые не подчиняются правилам: mees → mehe → meest, käsi → käe → kätt, õde → õe → õde. Учи как таблицу умножения.",h:"исключение, запомнить"},
+ vda:{n:"-ma → -da",s:"Самая большая группа: меняем -ma на -da, а ma-форма = основа + n (elama → elada → elan). Никаких сюрпризов.",h:"-ma → -da, основа + n"},
+ vgrad:{n:"-ma → -da, но настоящее время слабое",s:"da-форма обычная, а в настоящем времени согласная ослабевает: õppima → õpin, rääkima → räägin, lugema → loen.",h:"-da обычная, настоящее слабое"},
+ vata:{n:"-ama → -ata",s:"Глаголы на -ama, где в da-форме появляется -ata и часто выпадает согласная: oskama → osata, algama → alata, vaatama → vaadata. Настоящее время сильное: oskan, algan, vaatan.",h:"-ama → -ata"},
+ vta:{n:"-ma → -ta после согласной",s:"Основа кончается на согласную → da-форма на -ta: maksma → maksta, seisma → seista. В настоящем времени иногда появляется гласная или слабая согласная: sõitma → sõidan, tõusma → tõusen.",h:"-ma → -ta"},
+ virr:{n:"Неправильные глаголы",s:"Самые частые глаголы, у которых формы надо просто запомнить: olema → olla → olen/oled/on, minema → minna → lähen, tegema → teha → teen, ütlema → öelda → ütlen. Составные (aru saama, hiljaks jääma) спрягаются как saama и jääma.",h:"неправильный, запомнить"},
+};
+const RULE_ORDER = ["vv","vt","d","cons","long","grad","ne","us","irr","vda","vgrad","vata","vta","virr"];
+
+/* ---------- STATE ---------- */
+const LV_MS = [0, 10*60e3, 60*60e3, 8*3600e3, 2*86400e3, 7*86400e3, 30*86400e3];
+const LV_NAME = ["новое","10 мин","1 час","8 часов","2 дня","неделя","выучено"];
+let prog = {}, prefs = {cat:"all", theme:""};
+try{ prog = JSON.parse(localStorage.getItem("siil_prog")||"{}"); }catch(e){ prog = {}; }
+try{ prefs = Object.assign(prefs, JSON.parse(localStorage.getItem("siil_prefs")||"{}")); }catch(e){}
+const save = ()=>{ try{ localStorage.setItem("siil_prog", JSON.stringify(prog)); localStorage.setItem("siil_prefs", JSON.stringify(prefs)); }catch(e){} };
+const P = w => prog[w.w] || (prog[w.w] = {lv:0, due:0, seen:0, bad:0});
+const now = ()=>Date.now();
+const isDue = w => { const p=P(w); return p.lv>0 && p.lv<6 && p.due<=now(); };
+const byCat = c => c==="all" ? DATA : DATA.filter(w=>w.c===c);
+
+/* ---------- HELPERS ---------- */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const norm = s=>String(s||"").normalize("NFC").toLowerCase().trim().replace(/\s+/g," ").replace(/^(ma|mina)\s+/,"");
+const pres = w => w.p.split("/");
+const fmtIn = ms => { if(ms<=0) return "сейчас"; const m=Math.round(ms/60e3); if(m<60) return m+" мин"; const h=Math.round(m/60); if(h<48) return h+" ч"; return Math.round(h/24)+" дн"; };
+let etVoice = null;
+function pickVoice(){ try{ const vs=speechSynthesis.getVoices(); etVoice = vs.find(v=>/^et/i.test(v.lang)) || null; }catch(e){} }
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t){ if(!etVoice) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.voice=etVoice; u.lang=etVoice.lang; u.rate=.85; speechSynthesis.speak(u);}catch(e){} }
+const spkBtn = t => etVoice ? `<button class="spk" data-say="${esc(t)}" aria-label="Произнести"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>` : "";
+
+function formsHTML(w){
+  if(w.k==="v"){ const [a,b,c]=pres(w);
+    return `<div class="forms">
+      <div class="form"><span class="lbl">-ma</span><span class="v disp nim">${esc(w.w)}</span></div>
+      <div class="form"><span class="lbl om">-da</span><span class="v disp om">${esc(w.d)}</span></div>
+      <div class="form"><span class="lbl os">ma / sa / ta</span><span class="v disp os" style="font-size:1.2rem">ma ${esc(a)} · sa ${esc(b)} · ta ${esc(c)}</span></div></div>`; }
+  return `<div class="forms">
+    <div class="form"><span class="lbl">nimetav</span><span class="v disp nim">${esc(w.w)}</span></div>
+    <div class="form"><span class="lbl om">omastav</span><span class="v disp om">${esc(w.g)}</span></div>
+    <div class="form"><span class="lbl os">osastav</span><span class="v disp os">${esc(w.p)}</span></div></div>`;
+}
+const ruleTag = w => `<button class="tag rule" data-rule="${w.r}">${esc(RULES[w.r].h)}</button>`;
+
+/* distractors for forms */
+function formPairs(w){
+  const out=[]; const push=(a,b)=>{ if(!a||!b) return; const k=a+"|"+b; if(k===key) return; if(!out.some(o=>o[0]+"|"+o[1]===k)) out.push([a,b]); };
+  let key;
+  if(w.k==="v"){
+    let part="", verb=w.w; const sp=w.w.lastIndexOf(" "); if(sp>0){ part=w.w.slice(0,sp); verb=w.w.slice(sp+1); }
+    const s=verb.slice(0,-2), s1=s.slice(0,-1);
+    const cor=[w.d, pres(w)[0]]; key=cor.join("|");
+    const wrap=(d,p)=>[part?part+" "+d:d, part?p+" "+part:p];
+    const cands=[[s+"da",s+"n"],[s1+"ata",s+"n"],[s+"ta",s+"n"],[s1+"la",s+"n"],[s+"da",s1+"en"],[s1+"ida",s1+"in"],[s1+"ta",s1+"an"],[s1+"eda",s+"n"],[s+"da",s1+"an"],[s1+"ada",s1+"an"]];
+    shuffle(cands).forEach(c=>{ const p=wrap(c[0],c[1]); push(p[0],p[1]); });
+    return {cor, dis: out.slice(0,3)};
+  }
+  const cor=[w.g,w.p]; key=cor.join("|"); const g=w.g, n=w.w;
+  const cands=[[g,g],[g,g+"t"],[g,g+"d"],[n+"i",n+"i"],[n+"i",n+"it"],[n+"e",n+"et"],[n+"a",n+"a"],[n+"u",n+"ut"],[n,n+"t"],[n+"se",n+"st"],[n+"e",n+"e"],[n+"a",n+"at"],[g+"t",g+"t"],[n,n+"d"],[n+"i",n+"i"]];
+  shuffle(cands).forEach(c=>push(c[0],c[1]));
+  return {cor, dis: out.slice(0,3)};
+}
+function trOptions(w){ const pool=shuffle(DATA.filter(x=>x.k===w.k && x.t!==w.t)).slice(0,3).map(x=>x.t); return shuffle([w.t,...pool]); }
+function wOptions(w){ const pool=shuffle(DATA.filter(x=>x.k===w.k && x.w!==w.w)).slice(0,3).map(x=>x.w); return shuffle([w.w,...pool]); }
+
+/* ---------- ROUTER ---------- */
+let tab="learn", S=null;
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{ if(S && tab==="learn" && b.dataset.tab!=="learn" && !confirm("Выйти из урока? Прогресс по уже отвеченным словам сохранён.")) return; if(b.dataset.tab!=="learn") S=null; tab=b.dataset.tab; render(); });
+function render(){ document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab)); window.scrollTo(0,0);
+  if(tab==="learn") S ? renderTask() : renderHome(); else if(tab==="dict") renderDict(); else renderRules(); }
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  const t=now(); const cnt=[0,0,0,0,0,0,0]; let due=0; DATA.forEach(w=>{ const p=P(w); cnt[p.lv]++; if(isDue(w)) due++; });
+  const pool=byCat(prefs.cat); const fresh=pool.filter(w=>P(w).lv===0).length; const dueHere=pool.filter(isDue).length;
+  const nextDue = DATA.filter(w=>P(w).lv>0&&P(w).lv<6&&!isDue(w)).map(w=>P(w).due-t).sort((a,b)=>a-b)[0];
+  $("#view").innerHTML=`<div class="stack">
+    <div class="card stack">
+      <div class="stats">
+        <div class="stat"><span class="lbl">Новых</span><b class="disp">${cnt[0]}</b></div>
+        <div class="stat"><span class="lbl">Учу</span><b class="disp">${cnt[1]+cnt[2]+cnt[3]+cnt[4]+cnt[5]}</b></div>
+        <div class="stat"><span class="lbl">Выучено</span><b class="disp">${cnt[6]}</b></div>
+      </div>
+      <div class="boxes">${cnt.map((c,i)=>`<div style="flex:${c};background:var(--lv${i})" title="${LV_NAME[i]}: ${c}"></div>`).join("")}</div>
+      <div class="legend">${LV_NAME.map((n,i)=>`<span><i style="background:var(--lv${i})"></i>${n}</span>`).join("")}</div>
+    </div>
+    <div class="card stack">
+      <div class="lbl">Группа</div>
+      <div class="chips">${["all",...CATS].map(c=>{ const arr=byCat(c); const nw=arr.filter(w=>P(w).lv===0).length; return `<button class="chip ${prefs.cat===c?"on":""}" data-cat="${c}">${c==="all"?"все":c}<small>${nw}/${arr.length}</small></button>`; }).join("")}</div>
+      <p class="hint" style="margin:0">${prefs.cat==="all"?"Все группы вперемешку: существительные, глаголы и прилагательные в каждой порции.":`<b>${prefs.cat}</b> — ${CAT_RU[prefs.cat]}. Осталось новых: ${fresh}.`}</p>
+    </div>
+    <div class="stack">
+      <button class="btn pri big" id="btnReview" ${due?"":"disabled"}>Повторить${due?` · ${due} ${due===1?"слово":due<5?"слова":"слов"}`:""}</button>
+      ${!due && nextDue!==undefined ? `<p class="hint" style="margin:-6px 0 0;text-align:center">Следующее повторение через ${fmtIn(nextDue)}. Пока можно взять новые.</p>`:""}
+      <button class="btn big ${due?"":"pri"}" id="btnLearn" ${fresh?"":"disabled"}>Учить новые · ${Math.min(7,fresh)} слов</button>
+      <div class="row" style="justify-content:center">
+        <button class="btn ghost" id="btnFlash">Карточки без оценки</button>
+        <button class="btn ghost" id="btnDrill">Проверка по группе</button>
+      </div>
+    </div>
+    <details class="card" style="padding:14px 20px"><summary class="lbl" style="cursor:pointer">Как этим пользоваться</summary>
+      <div style="margin-top:10px;font-size:.95rem;line-height:1.55;max-width:60ch">
+      <p><b>1. «Учить новые».</b> Берёшь 7 слов. Сначала смотришь карточки, потом три круга: выбрать перевод → выбрать формы → напечатать формы. Ошибся — слово вернётся в конце круга.</p>
+      <p><b>2. «Повторить».</b> Слово всплывает через 10 минут, час, 8 часов, 2 дня, неделю. Ответил верно — уходит дальше. Ошибся — падает на ступень назад. Заходи 3–4 раза в день по 5 минут, это важнее, чем один раз на час.</p>
+      <p><b>3. Цвет = форма.</b> <span class="om"><b>Синий</b></span> всегда omastav (или -da), <span class="os"><b>рыжий</b></span> всегда osastav (или ma/sa/ta). Глазами запоминается лучше, чем словами.</p>
+      <p><b>4. Правила.</b> У каждого слова бирка с правилом. Тут 14 шаблонов, а не 190 слов. Читай вкладку «Правила», когда упорно ошибаешься в одном типе.</p>
+      <p><b>Ежедневный минимум:</b> утром «повторить» + 7 новых, днём «повторить», вечером «повторить». Через 3–4 дня весь список будет в оборотe.</p>
+      <p class="hint" style="margin-top:14px"><button class="danger" id="btnReset" style="text-decoration:underline">Сбросить весь прогресс</button></p>
+      </div></details>
+    <div class="card stack" style="padding:16px 20px">
+      <div class="lbl">Перенос прогресса на другое устройство</div>
+      <div class="row"><button class="btn ghost" id="btnExp">Экспорт</button><button class="btn ghost" id="btnImp">Импорт</button><span class="hint">Прогресс живёт в этом браузере. Чтобы продолжить в другом: здесь «Экспорт», там «Импорт».</span></div>
+      <div id="xfer"></div>
+    </div>
+  </div>`;
+  $("#btnExp").onclick=()=>{ const txt=JSON.stringify({v:1,prog}); $("#xfer").innerHTML=`<div class="stack"><textarea id="xt" readonly rows="5" style="width:100%;font:12px/1.4 ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--sur2);color:var(--ink)">${esc(txt)}</textarea><div class="row"><button class="btn pri" id="xcopy">Копировать</button><span class="hint" id="xmsg">Скопируй текст целиком и вставь в «Импорт» на другом устройстве.</span></div></div>`; const ta=$("#xt"); ta.focus(); ta.select(); $("#xcopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(txt); $("#xmsg").textContent="Скопировано."; }catch(e){ ta.focus(); ta.select(); document.execCommand&&document.execCommand("copy"); $("#xmsg").textContent="Текст выделен, нажми Ctrl+C."; } }; };
+  $("#btnImp").onclick=()=>{ $("#xfer").innerHTML=`<div class="stack"><textarea id="xt" rows="5" placeholder="Вставь сюда текст из «Экспорт»" style="width:100%;font:12px/1.4 ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--sur);color:var(--ink)"></textarea><div class="row"><button class="btn pri" id="xload">Загрузить</button><span class="hint" id="xmsg">Совпадающие слова получат более высокую ступень из двух.</span></div></div>`; $("#xt").focus();
+    $("#xload").onclick=()=>{ let d; try{ d=JSON.parse($("#xt").value.trim()); d=d.prog||d; if(typeof d!=="object"||Array.isArray(d)) throw 0; }catch(e){ $("#xmsg").innerHTML=`<span class="danger">Не похоже на экспорт. Скопируй текст целиком, от первой до последней скобки.</span>`; return; }
+      let n=0; Object.entries(d).forEach(([k,v])=>{ if(!v||typeof v.lv!=="number"||!DATA.some(w=>w.w===k)) return; const cur=prog[k]; if(!cur||v.lv>cur.lv||(v.lv===cur.lv&&(v.due||0)>(cur.due||0))){ prog[k]={lv:v.lv,due:v.due||0,seen:v.seen||0,bad:v.bad||0}; n++; } });
+      save(); renderHome(); $("#xfer").innerHTML=`<div class="fb ok">Загружено: ${n} слов.</div>`; };
+  };
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ prefs.cat=b.dataset.cat; save(); renderHome(); });
+  $("#btnReview").onclick=()=>startReview();
+  $("#btnLearn").onclick=()=>startLearn();
+  $("#btnFlash").onclick=()=>startFlash();
+  $("#btnDrill").onclick=()=>startDrill();
+  $("#btnReset").onclick=()=>{ if(confirm("Точно стереть весь прогресс? Это нельзя отменить.")){ prog={}; save(); renderHome(); } };
+}
+
+/* ---------- SESSIONS ---------- */
+function newPool(){
+  const pool=byCat(prefs.cat).filter(w=>P(w).lv===0); if(prefs.cat!=="all") return pool;
+  // «все»: перемешиваем существительные, глаголы и прилагательные пропорционально, а не подряд по учебнику
+  const tot={}, idx={}; pool.forEach(w=>tot[w.k]=(tot[w.k]||0)+1);
+  return pool.map(w=>{ idx[w.k]=(idx[w.k]||0)+1; return {w,f:idx[w.k]/tot[w.k]}; }).sort((a,b)=>a.f-b.f).map(x=>x.w);
+}
+function startLearn(){
+  const words=newPool().slice(0,7); if(!words.length) return;
+  const q=[]; words.forEach(w=>q.push({w,type:"intro"}));
+  words.forEach(w=>q.push({w,type:"mcT"})); shuffle(words).forEach(w=>q.push({w,type:"mcF"})); shuffle(words).forEach(w=>q.push({w,type:"type"}));
+  S={mode:"learn",q,i:0,total:q.length,bad:{},words}; render();
+}
+function startReview(){
+  const words=shuffle(DATA.filter(isDue)).slice(0,15); if(!words.length) return;
+  const q=words.map(w=>{ const lv=P(w).lv; const type = lv===1 ? "mcF" : lv===2 ? "type" : (Math.random()<.35 ? "mcR" : "type"); return {w,type}; });
+  S={mode:"review",q,i:0,total:q.length,bad:{},words}; render();
+}
+function startDrill(){
+  const words=shuffle(byCat(prefs.cat)).slice(0,20); if(!words.length) return;
+  const q=words.map(w=>({w,type:Math.random()<.5?"mcF":"type"}));
+  S={mode:"drill",q,i:0,total:q.length,bad:{},words}; render();
+}
+function startFlash(){ const words=shuffle(byCat(prefs.cat)); S={mode:"flash",words,i:0,flip:false}; render(); }
+
+function finishWord(w, ok){
+  const p=P(w); p.seen++;
+  if(S.mode==="learn"){ return; }
+  if(S.mode==="drill"){ if(!ok) p.bad++; return; }
+  if(ok){ p.lv=Math.min(6,p.lv+1); p.due=now()+LV_MS[p.lv]; } else { p.bad++; p.lv=Math.max(1,p.lv-1); p.due=now()+LV_MS[1]; }
+  save();
+}
+function endLearn(){ S.words.forEach(w=>{ const p=P(w); if(p.lv===0){ p.lv=1; p.due=now()+LV_MS[1]; } }); save(); }
+
+function renderTask(){
+  if(S.mode==="flash") return renderFlash();
+  if(S.i>=S.q.length){ return renderEnd(); }
+  const task=S.q[S.i], w=task.w; const pct=Math.round(100*S.i/S.total);
+  const head=`<div class="topline"><span>${S.mode==="learn"?"Урок":S.mode==="review"?"Повторение":"Проверка"} · ${S.i+1} / ${S.total}</span><button class="mute" id="quit" style="text-decoration:underline">выйти</button></div><div class="prog"><div style="width:${pct}%"></div></div>`;
+  let body="";
+  if(task.type==="intro"){
+    body=`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">Новое слово · ${esc(w.c)}</span>${ruleTag(w)}</div>
+      <div class="row" style="margin-top:8px"><div class="word disp">${esc(w.w)}</div>${spkBtn(w.w)}</div>
+      ${formsHTML(w)}<div class="tr">${esc(w.t)}</div>
+      <div id="rulebox"></div>
+      <div class="actions"><button class="btn pri" id="next">Дальше <kbd style="font-size:.75rem;opacity:.7">↵</kbd></button></div></div>`;
+  } else if(task.type==="mcT"){
+    const opts=trOptions(w);
+    body=`<div class="card"><span class="lbl">Что это значит?</span>
+      <div class="row" style="margin-top:8px"><div class="word disp">${esc(w.w)}</div>${spkBtn(w.w)}</div>
+      <div class="opts">${opts.map((o,i)=>`<button class="opt" data-ans="${esc(o)}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>
+      <div id="fb"></div><div class="actions" id="act"></div></div>`;
+  } else if(task.type==="mcR"){
+    const opts=wOptions(w);
+    body=`<div class="card"><span class="lbl">Как по-эстонски?</span>
+      <div class="word disp" style="margin-top:8px;font-size:clamp(1.5rem,6vw,2.2rem)">${esc(w.t)}</div>
+      <div class="opts">${opts.map((o,i)=>`<button class="opt" data-ans="${esc(o)}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>
+      <div id="fb"></div><div class="actions" id="act"></div></div>`;
+  } else if(task.type==="mcF"){
+    const {cor,dis}=formPairs(w); const opts=shuffle([cor,...dis]);
+    const l1=w.k==="v"?"-da":"omastav", l2=w.k==="v"?"ma …":"osastav";
+    body=`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">Выбери формы · <span class="om">${l1}</span> · <span class="os">${l2}</span></span>${ruleTag(w)}</div>
+      <div class="row" style="margin-top:8px"><div class="word disp">${esc(w.w)}</div>${spkBtn(w.w)}</div><div class="tr" style="margin-top:4px">${esc(w.t)}</div>
+      <div class="opts">${opts.map((o,i)=>`<button class="opt" data-ans="${esc(o.join("|"))}"><kbd>${i+1}</kbd><span><span class="om">${esc(o[0])}</span> <span class="mute">·</span> <span class="os">${esc(o[1])}</span></span></button>`).join("")}</div>
+      <div id="rulebox"></div><div id="fb"></div><div class="actions" id="act"></div></div>`;
+    task.key=cor.join("|");
+  } else if(task.type==="type"){
+    const l1=w.k==="v"?"-da форма":"omastav", l2=w.k==="v"?"ma … (я …)":"osastav";
+    body=`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">Напиши формы</span>${ruleTag(w)}</div>
+      <div class="row" style="margin-top:8px"><div class="word disp">${esc(w.w)}</div>${spkBtn(w.w)}</div><div class="tr" style="margin-top:4px">${esc(w.t)}</div>
+      <div class="inputs">
+        <label class="inp"><span class="lbl om">${l1}</span><input id="in1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…"><span class="ans om" id="a1"></span></label>
+        <label class="inp"><span class="lbl os">${l2}</span><input id="in2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…"><span class="ans os" id="a2"></span></label>
+      </div>
+      <div class="keys">${["õ","ä","ö","ü","š","ž"].map(c=>`<button data-k="${c}" tabindex="-1">${c}</button>`).join("")}</div>
+      <div id="rulebox"></div><div id="fb"></div>
+      <div class="actions"><button class="btn pri" id="check">Проверить <kbd style="font-size:.75rem;opacity:.7">↵</kbd></button></div></div>`;
+  }
+  $("#view").innerHTML=head+body;
+  $("#quit").onclick=()=>{ if(S.mode==="learn"&&S.i>0&&confirm("Закончить урок сейчас? Слова, которые ты уже видел, попадут в повторение.")) endLearn(); S=null; render(); };
+  document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  document.querySelectorAll("[data-rule]").forEach(b=>b.onclick=()=>{ const r=RULES[b.dataset.rule]; const box=$("#rulebox"); if(!box) return; box.innerHTML = box.innerHTML ? "" : `<div class="fb" style="background:var(--sur2);color:var(--ink);font-weight:500"><b>${esc(r.n)}.</b> ${esc(r.s)}</div>`; });
+
+  const advance=()=>{ S.i++; renderTask(); };
+  const afterAnswer=(ok, correctText)=>{
+    const wasBadBefore = !!S.bad[w.w];
+    if(!ok){ S.bad[w.w]=true; S.q.push({w,type:task.type}); S.total++; }
+    if(S.mode!=="learn" && !wasBadBefore && !(ok && S.q.slice(S.i+1).some(t=>t.w===w))) finishWord(w, ok);
+    else if(S.mode!=="learn" && ok && wasBadBefore && !S.q.slice(S.i+1).some(t=>t.w===w)) { P(w).seen++; save(); }
+    const fb=$("#fb"); if(fb) fb.innerHTML = ok ? `<div class="fb ok">Верно${w.k==="v"?"":""}</div>` : `<div class="fb bad">Неверно. Правильно: ${correctText}<span class="rulehint">${esc(RULES[w.r].n)}. ${esc(RULES[w.r].s)}</span></div>`;
+    const act=$("#act")||$(".actions"); if(act) act.innerHTML=`<button class="btn pri" id="next">Дальше <kbd style="font-size:.75rem;opacity:.7">↵</kbd></button>`;
+    $("#next").onclick=advance; $("#next").focus();
+    if(ok && S.mode!=="learn") setTimeout(()=>{ if($("#next")) advance(); }, 700);
+    if(ok && S.mode==="learn") setTimeout(()=>{ if($("#next")) advance(); }, 900);
+  };
+
+  if(task.type==="intro"){ $("#next").onclick=advance; $("#next").focus(); }
+  if(task.type==="mcT"||task.type==="mcR"){
+    const key = task.type==="mcT" ? w.t : w.w;
+    const pick=btn=>{ const ok=btn.dataset.ans===key; document.querySelectorAll(".opt").forEach(b=>{ b.disabled=true; if(b.dataset.ans===key) b.classList.add("ok"); else if(b===btn) b.classList.add("bad"); }); afterAnswer(ok, `<b>${esc(key)}</b>`); };
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(b));
+  }
+  if(task.type==="mcF"){
+    const pick=btn=>{ const ok=btn.dataset.ans===task.key; document.querySelectorAll(".opt").forEach(b=>{ b.disabled=true; if(b.dataset.ans===task.key) b.classList.add("ok"); else if(b===btn) b.classList.add("bad"); }); const [a,b]=task.key.split("|"); afterAnswer(ok, `<b class="om">${esc(a)}</b> · <b class="os">${esc(b)}</b>`); };
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(b));
+  }
+  if(task.type==="type"){
+    let last=$("#in1"); $("#in1").focus();
+    ["#in1","#in2"].forEach(s=>$(s).addEventListener("focus",e=>last=e.target));
+    document.querySelectorAll("[data-k]").forEach(b=>b.onclick=e=>{ e.preventDefault(); const el=last; const st=el.selectionStart, en=el.selectionEnd; el.value=el.value.slice(0,st)+b.dataset.k+el.value.slice(en); el.setSelectionRange(st+1,st+1); el.focus(); });
+    $("#in1").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#in2").focus(); } });
+    const c1 = w.k==="v"? w.d : w.g, c2 = w.k==="v"? pres(w)[0] : w.p;
+    const check=()=>{ const v1=norm($("#in1").value), v2=norm($("#in2").value); const o1=v1===norm(c1), o2=v2===norm(c2);
+      $("#in1").classList.add(o1?"ok":"bad"); $("#in2").classList.add(o2?"ok":"bad"); $("#in1").disabled=$("#in2").disabled=true;
+      if(!o1) $("#a1").textContent=c1; if(!o2) $("#a2").textContent=(w.k==="v"?"ma ":"")+c2;
+      afterAnswer(o1&&o2, `<b class="om">${esc(c1)}</b> · <b class="os">${esc(c2)}</b>`); };
+    $("#check").onclick=check;
+    $("#in2").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); if($("#check")) check(); } });
+  }
+}
+document.addEventListener("keydown",e=>{
+  if(!S || S.mode==="flash" || tab!=="learn") return; const tag=(e.target.tagName||"").toLowerCase(); if(tag==="input") return;
+  if(e.key==="Enter"){ const n=$("#next"); if(n){ e.preventDefault(); n.click(); } }
+  if(/^[1-4]$/.test(e.key)){ const o=document.querySelectorAll(".opt:not(:disabled)")[+e.key-1]; if(o) o.click(); }
+});
+
+function renderEnd(){
+  const bad=Object.keys(S.bad).length, n=S.words.length;
+  if(S.mode==="learn") endLearn();
+  const list=S.words.filter(w=>S.bad[w.w]);
+  $("#view").innerHTML=`<div class="stack"><div class="card">
+    <span class="lbl">${S.mode==="learn"?"Урок пройден":S.mode==="review"?"Повторение закончено":"Проверка закончена"}</span>
+    <div class="word disp" style="margin-top:8px;font-size:2rem">${n} ${n===1?"слово":n<5?"слова":"слов"}${bad?`, ошибок в ${bad}`:", без ошибок"}</div>
+    ${S.mode==="learn"?`<p class="mute">Эти слова всплывут в «Повторить» через 10 минут. Не уходи далеко.</p>`:S.mode==="review"?`<p class="mute">Правильные ушли на ступень выше, ошибочные вернутся через 10 минут.</p>`:`<p class="mute">Проверка не меняет расписание. Слова с ошибками ниже.</p>`}
+    ${list.length?`<div class="stack" style="margin-top:12px">${list.map(w=>`<div class="row" style="gap:6px 12px"><b>${esc(w.w)}</b><span class="om">${esc(w.k==="v"?w.d:w.g)}</span><span class="os">${esc(w.k==="v"?"ma "+pres(w)[0]:w.p)}</span><span class="mute">${esc(w.t)}</span></div>`).join("")}</div>`:""}
+    <div class="actions"><button class="btn pri" id="home">К списку <kbd style="font-size:.75rem;opacity:.7">↵</kbd></button></div></div></div>`;
+  $("#home").onclick=()=>{ S=null; render(); }; $("#home").focus();
+}
+
+function renderFlash(){
+  const w=S.words[S.i];
+  $("#view").innerHTML=`<div class="topline"><span>Карточки · ${S.i+1} / ${S.words.length} · ${prefs.cat==="all"?"все":esc(prefs.cat)}</span><button class="mute" id="quit" style="text-decoration:underline">выйти</button></div>
+    <div class="card flip" id="flip" style="margin-top:12px">
+      ${S.flip ? `<div class="row" style="justify-content:space-between"><span class="lbl">${esc(w.c)}</span>${ruleTag(w)}</div><div class="row" style="margin-top:8px"><div class="word disp">${esc(w.w)}</div>${spkBtn(w.w)}</div>${formsHTML(w)}<div class="tr">${esc(w.t)}</div><div id="rulebox"></div>`
+              : `<span class="lbl">${esc(w.c)}</span><div class="row" style="margin-top:8px"><div class="word disp">${esc(w.w)}</div>${spkBtn(w.w)}</div><p class="hint" style="margin-top:24px">Вспомни три формы и перевод, потом нажми на карточку</p>`}
+    </div>
+    <div class="actions" style="justify-content:space-between"><button class="btn" id="prev" ${S.i?"":"disabled"}>← Назад</button><button class="btn ghost" id="shuf">Перемешать</button><button class="btn pri" id="nxt">${S.i<S.words.length-1?"Дальше →":"С начала"}</button></div>`;
+  $("#quit").onclick=()=>{ S=null; render(); };
+  $("#flip").onclick=e=>{ if(e.target.closest("[data-say],[data-rule]")) return; S.flip=!S.flip; renderFlash(); };
+  $("#prev").onclick=()=>{ S.i--; S.flip=false; renderFlash(); };
+  $("#nxt").onclick=()=>{ S.i=(S.i+1)%S.words.length; S.flip=false; renderFlash(); };
+  $("#shuf").onclick=()=>{ S.words=shuffle(S.words); S.i=0; S.flip=false; renderFlash(); };
+  document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  document.querySelectorAll("[data-rule]").forEach(b=>b.onclick=()=>{ const r=RULES[b.dataset.rule]; const box=$("#rulebox"); box.innerHTML = box.innerHTML ? "" : `<div class="fb" style="background:var(--sur2);color:var(--ink);font-weight:500"><b>${esc(r.n)}.</b> ${esc(r.s)}</div>`; });
+}
+document.addEventListener("keydown",e=>{ if(!S||S.mode!=="flash") return; if(e.key===" "||e.key==="Enter"){ e.preventDefault(); $("#flip").click(); } if(e.key==="ArrowRight") $("#nxt").click(); if(e.key==="ArrowLeft"&&S.i) $("#prev").click(); });
+
+/* ---------- DICTIONARY ---------- */
+let q="";
+function renderDict(){
+  const dot=w=>`<i class="lvdot" style="background:var(--lv${P(w).lv})" title="${LV_NAME[P(w).lv]}"></i>`;
+  const filt=w=>!q||[w.w,w.g,w.d,w.p,w.t].some(x=>x&&x.toLowerCase().includes(q));
+  const groups=CATS.map(c=>{ const rows=DATA.filter(w=>w.c===c&&filt(w)); if(!rows.length) return "";
+    const v=c==="tegusõnad";
+    return `<div class="grp disp">${c}<span class="mute">${CAT_RU[c]} · ${rows.length}</span></div><div class="tblwrap"><table><thead><tr>
+      <th>${v?"-ma":"nimetav"}</th><th class="om">${v?"-da":"omastav"}</th><th class="os">${v?"ma / sa / ta":"osastav"}</th><th>перевод</th><th>правило</th></tr></thead><tbody>
+      ${rows.map(w=>`<tr><td class="w">${dot(w)}${esc(w.w)}</td><td class="om">${esc(v?w.d:w.g)}</td><td class="os">${esc(v?pres(w).join(" / "):w.p)}</td><td class="t">${esc(w.t)}</td><td><span class="tag" title="${esc(RULES[w.r].n)}">${esc(RULES[w.r].h)}</span></td></tr>`).join("")}
+      </tbody></table></div>`; }).join("");
+  $("#view").innerHTML=`<div class="stack"><div class="row noprint"><input class="search" id="q" placeholder="Поиск по слову или переводу…" value="${esc(q)}" style="flex:1"><button class="btn ghost" onclick="window.print()">Печать</button></div>
+    <p class="hint noprint" style="margin:0">Точка слева от слова — ступень запоминания. <span class="om"><b>Синий</b></span> столбец всегда omastav / -da, <span class="os"><b>рыжий</b></span> — osastav / ma-sa-ta.</p>
+    ${groups||`<p class="mute">Ничего не найдено.</p>`}</div>`;
+  const inp=$("#q"); inp.oninput=()=>{ q=inp.value.trim().toLowerCase(); const pos=inp.selectionStart; renderDict(); const n=$("#q"); n.focus(); n.setSelectionRange(pos,pos); };
+}
+
+/* ---------- RULES ---------- */
+function renderRules(){
+  const ex=(w)=> w.k==="v" ? `<div><b>${esc(w.w)}</b><span class="sep">→</span><span class="om">${esc(w.d)}</span><span class="sep">→</span><span class="os">${esc(pres(w)[0])}</span><span class="mute">${esc(w.t)}</span></div>`
+                          : `<div><b>${esc(w.w)}</b><span class="sep">→</span><span class="om">${esc(w.g)}</span><span class="sep">→</span><span class="os">${esc(w.p)}</span><span class="mute">${esc(w.t)}</span></div>`;
+  $("#view").innerHTML=`<div class="stack">
+    <div class="card" style="padding:16px 20px"><p style="margin:0;max-width:60ch;line-height:1.55">В этом списке 181 слово, но всего <b>14 шаблонов</b>. Выучи шаблон и десяток слов-примеров, остальные подтянутся сами. Слова с бирками «запомнить» — единственные, которые придётся зубрить по одному.</p>
+    <p class="hint" style="margin:10px 0 0">Порядок форм везде один: nimetav → <span class="om"><b>omastav</b></span> → <span class="os"><b>osastav</b></span>, у глаголов -ma → <span class="om"><b>-da</b></span> → <span class="os"><b>ma …</b></span></p></div>
+    <div class="grp disp">Существительные и прилагательные</div>
+    ${RULE_ORDER.filter(r=>!r.startsWith("v")).map(r=>{ const ws=DATA.filter(w=>w.r===r); return `<div class="rule"><h3 class="disp">${esc(RULES[r].n)} <span class="mute" style="font-size:.85rem;font-weight:500">· ${ws.length} слов</span></h3><p>${esc(RULES[r].s)}</p><div class="ex">${ws.map(ex).join("")}</div></div>`; }).join("")}
+    <div class="grp disp">Глаголы</div>
+    ${RULE_ORDER.filter(r=>r.startsWith("v")).map(r=>{ const ws=DATA.filter(w=>w.r===r); return `<div class="rule"><h3 class="disp">${esc(RULES[r].n)} <span class="mute" style="font-size:.85rem;font-weight:500">· ${ws.length} глаголов</span></h3><p>${esc(RULES[r].s)}</p><div class="ex">${ws.map(ex).join("")}</div></div>`; }).join("")}
+  </div>`;
+}
+
+/* ---------- THEME ---------- */
+function applyTheme(){ if(prefs.theme) document.documentElement.setAttribute("data-theme",prefs.theme); else document.documentElement.removeAttribute("data-theme"); }
+$("#themeBtn").onclick=()=>{ const dark = document.documentElement.getAttribute("data-theme")==="dark" || (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches); prefs.theme = dark ? "light" : "dark"; save(); applyTheme(); };
+applyTheme();
+render();
+</script>
+
+</body></html>

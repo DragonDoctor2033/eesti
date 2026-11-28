@@ -1,0 +1,31 @@
+<!doctype html><html lang="et"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Eesti keel">
+<meta name="theme-color" content="#1D5FA6">
+<link rel="apple-touch-icon" href="./icons/pohi-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/pohi-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/pohi-192.png">
+<link rel="manifest" href="./pohi.webmanifest">
+<style>body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}</style>
+<script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script>
+</head><body><title>Eesti keel</title>
+<style>
+:root{--bg:#EEF1EE;--sur:#fff;--ink:#17242B;--mute:#5E6C72;--line:#CCD4CF}
+@media (prefers-color-scheme:dark){:root{--bg:#11191D;--sur:#1A252B;--ink:#E7ECEA;--mute:#93A1A6;--line:#2C3A40}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 16px 32px}
+h1{font-size:26px;margin:8px 0 20px}
+a{display:flex;gap:14px;align-items:center;background:var(--sur);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;color:inherit;text-decoration:none}
+img{width:56px;height:56px;border-radius:13px}
+b{display:block;font-size:18px} span{color:var(--mute);font-size:14px}
+p{color:var(--mute);font-size:14px;margin-top:24px}
+</style>
+<main><h1>Eesti keel</h1>
+<a href="./pohiseadus.html"><img src="./icons/pohi-180.png" alt=""><div><b>Põhiseaduse sõnad</b><span>Слова и вопросы к экзамену</span></div></a>
+<a href="./siil.html"><img src="./icons/siil-180.png" alt=""><div><b>Siili sõnad</b><span>Слова из учебника</span></div></a>
+<p>Чтобы сделать иконку на экране «Домой»: открой нужный тренажёр, нажми «Поделиться» → «На экран „Домой“».</p>
+<p>Работает без интернета: всё хранится в телефоне. Новая версия подтянется сама, когда откроешь с интернетом.</p>
+</main></body></html>
