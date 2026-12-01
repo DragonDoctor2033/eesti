@@ -1,4 +1,4 @@
-const CACHE="eesti-90085ff64e", FILES=["./","favicon.ico","icons/pohi-180.png","icons/pohi-192.png","icons/pohi-32.png","icons/pohi-512.png","icons/siil-180.png","icons/siil-192.png","icons/siil-32.png","icons/siil-512.png","pohi.webmanifest","pohiseadus.html","siil.html","siil.webmanifest"];
+const CACHE="eesti-78f9ada094", FILES=["./","favicon.ico","icons/pohi-180.png","icons/pohi-192.png","icons/pohi-32.png","icons/pohi-512.png","icons/siil-180.png","icons/siil-192.png","icons/siil-32.png","icons/siil-512.png","pohi.webmanifest","pohiseadus.html","siil.html","siil.webmanifest"];
 self.addEventListener("install",e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
 self.addEventListener("activate",e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 self.addEventListener("fetch",e=>{

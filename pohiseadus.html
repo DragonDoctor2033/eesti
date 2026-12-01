@@ -880,7 +880,9 @@ function renderTask(){
     if(task.type==="mcT"){ opts=trOptions(w); key=w.t; prompt=`<div class="row" style="margin-top:8px"><div class="word disp">${esc(w.w)}</div>${spkBtn(w.w)}</div>`; }
     if(task.type==="ctx"){ opts=trOptions(w); key=w.t; prompt=quoteHTML(w,"plain").replace('<span class="ru src">',`<span class="ru">Словарная форма: <b>${esc(w.w)}</b></span><span class="ru src">`); }
     if(task.type==="mcR"){ opts=wOptions(w); key=w.w; prompt=`<div class="word disp sm" style="margin-top:8px">${esc(w.t)}</div>`; }
-    if(task.type==="gap"){ opts=gapOptions(w); key=gapKey(w); prompt=quoteHTML(w,"gap")+`<p class="hint" style="margin:8px 0 0"><button class="lnk" onclick="this.parentNode.textContent='Подсказка: '+this.dataset.h" data-h="${esc(w.t)}">Показать подсказку</button></p>`; }
+    if(task.type==="gap"){ opts=gapOptions(w); key=gapKey(w); prompt=(w.exr ? quoteHTML(w,"gap").replace('<div class="quote">','<div class="quote tapq">').replace('<span class="ru src">',`<span class="ru" id="tapru" hidden>${esc(w.exr)}</span><span class="ru src">`)
+        + `<p class="hint" style="margin:8px 0 0" id="taphint"><button class="lnk" onclick="document.getElementById('tapru').hidden=false;this.parentNode.remove()">Показать перевод фразы</button></p>`
+      : quoteHTML(w,"gap")+`<p class="hint" style="margin:8px 0 0"><button class="lnk" onclick="this.parentNode.textContent='Подсказка: '+this.dataset.h" data-h="${esc(w.t)}">Показать подсказку</button></p>`); }
     if(task.type==="tap"){ prompt=`<div class="word disp sm" style="margin-top:8px">${esc(w.t)}</div>
       <div class="quote tapq" id="tapq">${tapToks(w).map((x,i)=>x.word?`<span class="tok" data-ti="${i}">${esc(x.t)}</span>`:esc(x.t)).join("")}${w.exr?`<span class="ru" id="tapru" hidden>${esc(w.exr)}</span>`:""}<span class="ru src">${esc(w.s)}</span></div>${w.exr?`<p class="hint" style="margin:8px 0 0" id="taphint"><button class="lnk" onclick="document.getElementById('tapru').hidden=false;this.parentNode.remove()">Показать подсказку</button></p>`:""}`; }
     body=`<div class="card">${top}${prompt}
@@ -895,6 +897,7 @@ function renderTask(){
   const pick=btn=>{
     const ok=btn.dataset.ans===key;
     document.querySelectorAll(".opt").forEach(b=>{ b.disabled=true; if(b.dataset.ans===key) b.classList.add("ok"); else if(b===btn) b.classList.add("bad"); });
+    const ru=$("#tapru"), h=$("#taphint"); if(ru) ru.hidden=false; if(h) h.remove();
     outcome(ok);
   };
   const outcome=ok=>{
