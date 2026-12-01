@@ -684,6 +684,11 @@ const QUESTIONS = [{"id":"ps_1-1","c":"ps1","q":"Kellele kuulub Eesti Vabariigis
 // свои карточки из помеченных слов
 let CUSTOM = [];
 try{ CUSTOM = JSON.parse(localStorage.getItem("pohi_custom")||"[]"); if(!Array.isArray(CUSTOM)) CUSTOM=[]; }catch(e){ CUSTOM = []; }
+// починка старых карточек, где вместо предложения только «[слово]» (слово помечали в варианте ответа)
+(()=>{ let fixed=0; CUSTOM.forEach(x=>{ const m=/^\s*\[([^\]]+)\]\s*$/.exec(String(x&&x.ex||"")); if(!m) return;
+  const form=m[1], re=new RegExp("(^|[^\\p{L}])("+form.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![\\p{L}])","iu");
+  for(const q of QUESTIONS){ const txt=[q.q,...(q.opts||[]),q.quote||""].find(t=>re.test(t)); if(txt){ x.ex=txt.replace(/[\[\]]/g,"").replace(re,"$1[$2]"); if(!x.s||x.s==="мои слова") x.s=q.s; fixed++; break; } } });
+  if(fixed) try{ localStorage.setItem("pohi_custom",JSON.stringify(CUSTOM)); }catch(e){} })();
 CUSTOM.forEach(x=>{ if(x&&x.w&&x.t&&!DATA.some(d=>d.w===x.w)) DATA.push(Object.assign({k:"x",c:"minu"},x,{c:"minu"})); });
 
 const CATS = ["küsimus","arvud","riik","õigused","riigikogu","president","valitsus","kohus","kodakondsus","tegusõnad","minu"];
@@ -825,12 +830,14 @@ function newPool(){
 function startLearn(){
   const words=newPool().slice(0,8); if(!words.length) return;
   const q=[]; words.forEach(w=>q.push({w,type:"intro"}));
-  words.forEach(w=>q.push({w,type:"mcT"})); shuffle(words).forEach(w=>q.push({w,type:canTap(w)?"tap":"ctx"})); shuffle(words).forEach(w=>q.push({w,type:"mcR"}));
+  words.forEach(w=>q.push({w,type:"mcT"})); shuffle(words).forEach(w=>q.push({w,type:canTap(w)?"tap":hasCtx(w)?"ctx":"mcR"})); shuffle(words).forEach(w=>q.push({w,type:"mcR"}));
   S={mode:"learn",q,i:0,total:q.length,bad:{},words}; render();
 }
 function pickType(lv, w){ const r=Math.random(); let t;
   if(lv<=1) t = r<.35?"mcT":r<.7?"tap":"ctx"; else if(lv===2) t = r<.35?"mcR":r<.7?"tap":"ctx"; else t = r<.3?"gap":r<.55?"mcR":r<.8?"tap":"ctx";
-  return t==="tap" && w && !canTap(w) ? "ctx" : t; }
+  if(t==="tap" && w && !canTap(w)) t="ctx";
+  if((t==="ctx"||t==="gap") && w && !hasCtx(w)) t = lv<=1 ? "mcT" : "mcR";
+  return t; }
 // «Ткни в слово»: предложение из закона, ищем слово по переводу
 const TAP_RE = /([A-Za-zÕÄÖÜŠŽõäöüšž]+(?:-[A-Za-zÕÄÖÜŠŽõäöüšž]+)*)/;
 function tapToks(w){ const out=[]; String(w.ex||"").split(/(\[[^\]]+\])/).forEach(part=>{ const tgt=/^\[.*\]$/.test(part); (tgt?part.slice(1,-1):part).split(TAP_RE).forEach((p,i)=>{ if(p) out.push({t:p, word:i%2===1, tgt:tgt&&i%2===1}); }); }); const tw=new Set(out.filter(x=>x.tgt).map(x=>x.t.toLowerCase())); out.forEach(x=>{ if(x.word&&tw.has(x.t.toLowerCase())) x.tgt=true; }); return out; }
@@ -984,6 +991,14 @@ function paintMarks(){
   hint.innerHTML=out.map(f=>`<div class="mrow phr"><span>Это одна фраза? <b>${esc(f)}</b></span><button class="lnk" data-glue="${esc(f)}">Склеить</button></div>`).join("");
 }
 function glue(form, ctx, src){ const key=form.toLowerCase(); key.split(" ").forEach(w=>{ if(MARKED[w]&&!MARKED[w].ru&&!MARKED[w].entry) delete MARKED[w]; }); const e=FORMS.get(key)||null; MARKED[key]={form, ctx:String(ctx).slice(0,400), src:src||"", at:now(), entry:e?e.w:null, phrase:true}; if(e) bump(e); saveQ(); refreshMarks(); }
+// текст блока карточки без русских подписей
+function boxText(b){ const c=b.cloneNode(true); c.querySelectorAll(".ru").forEach(x=>x.remove()); return c.textContent.replace(/\s+/g," ").trim(); }
+function ctxFor(form, el){ const q=Q&&Q.list&&Q.list[Q.i]; const fb=q?q.q+" "+(q.quote||""):"";
+  let box=el&&el.parentElement&&el.parentElement.closest("#qcard .qtext, #qcard .opt span, #qcard .quote");
+  if(!box){ const k=" "+form.toLowerCase()+" "; box=[...document.querySelectorAll("#qcard .qtext, #qcard .opt span, #qcard .quote")].find(b=>(" "+boxText(b).toLowerCase().replace(/[^\p{L}\s-]/gu," ")+" ").includes(k)); }
+  return box ? boxText(box) : fb; }
+// у слова нет настоящего предложения (только «[слово]») — упражнения с контекстом ему не подходят
+const hasCtx = w => String(w.ex||"").replace(/\[[^\]]*\]/g," ").split(/[^\p{L}]+/u).filter(Boolean).length>=3;
 function makeCustom(key){
   const m=MARKED[key]; if(!m||!m.ru) return;
   const lemma=(m.lemma||m.form).trim();
@@ -1018,7 +1033,7 @@ async function translate(keys){
 function refreshMarks(){ const box=$("#marks"); if(box) box.innerHTML=marksFor(box.dataset.keys.split("|")); paintMarks(); const all=$("#allmarks"); if(all) renderQuizHome(); }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-tr],[data-ok],[data-un],[data-glue]"); if(!t||tab!=="quiz") return;
-  if(t.dataset.glue){ const q=Q&&Q.list&&Q.list[Q.i]; glue(t.dataset.glue, q?q.q+" "+(q.quote||""):"", q?q.s:""); return; }
+  if(t.dataset.glue){ const q=Q&&Q.list&&Q.list[Q.i]; glue(t.dataset.glue, ctxFor(t.dataset.glue), q?q.s:""); return; }
   if(t.dataset.tr){ translate([t.dataset.tr]); }
   else if(t.dataset.ok){ const k=t.dataset.ok, inp=document.querySelector(`[data-in="${CSS.escape(k)}"]`); const v=(inp&&inp.value||"").trim(); if(!v){ inp&&inp.focus(); return; } MARKED[k].ru=v.slice(0,140); makeCustom(k); refreshMarks(); }
   else if(t.dataset.un){ delete MARKED[t.dataset.un]; saveQ(); refreshMarks(); }
@@ -1109,7 +1124,7 @@ function qCard(q, i, opts){ // opts: {answered, chosen, reveal, select}
 }
 function wireCard(q, onPick){
   const card=$("#qcard"); if(!card) return;
-  card.addEventListener("click",e=>{ const t=e.target.closest(".tok"); if(!t||!card.classList.contains("marking")) return; e.preventDefault(); e.stopPropagation(); if(t.dataset.ph&&MARKED[t.dataset.ph]){ delete MARKED[t.dataset.ph]; saveQ(); refreshMarks(); return; } toggleMark(t.dataset.t, q.q+" "+(q.quote||""), q.s); },true);
+  card.addEventListener("click",e=>{ const t=e.target.closest(".tok"); if(!t||!card.classList.contains("marking")) return; e.preventDefault(); e.stopPropagation(); if(t.dataset.ph&&MARKED[t.dataset.ph]){ delete MARKED[t.dataset.ph]; saveQ(); refreshMarks(); return; } toggleMark(t.dataset.t, ctxFor(t.dataset.t, t), q.s); },true);
   paintMarks();
   $("#pen").onclick=()=>{ prefs.pen=!prefs.pen; save(); renderQ(); };
   document.querySelectorAll("#qcard .opt").forEach(b=>b.onclick=()=>{ if(!b.disabled) onPick(+b.dataset.oi); });
